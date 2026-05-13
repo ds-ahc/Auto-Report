@@ -36,8 +36,7 @@ class WhisperSTT:
             "language": "ko",
             "condition_on_prev_tokens": False,
             "no_repeat_ngram_size": 5,
-            "temperature": 0.0, #(0.0, 0.2, 0.4, 0.6, 0.8, 1.0),  # 폴백 활성화
-            #"repetition_penalty": 1.1,
+            "temperature": 0.0,
         }
 
 
