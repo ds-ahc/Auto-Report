@@ -1,0 +1,30 @@
+paths:
+  wav_dir: "/home/venotics/ahc/data/EGD_Voice_To_Text_260422"
+  label_dir: ""
+  output_dir: "/home/venotics/ahc/endoscopy_outputs/endoscopy_test_260512"
+  audio_output_dir: "/home/venotics/ahc/endoscopy_outputs/endoscopy_test_260512/audio"
+
+audio:
+  target_sr: 16000
+  speed_factor: 1.05
+
+chunking:
+  merge_limit_sec: 30.0
+  pad_sec: 0.0
+
+vad:
+
+  threshold: 0.3
+  min_silence_duration_ms: 1500gemini
+  speech_pad_ms: 300
+  save_chunks: false
+
+deepfilter:
+  enabled: true
+  alpha: 0.8
+
+
+stt:
+  batch_size: 2
+  initial_prompt: "EGD, 열고, 닫고, anterior wall, UI, duodenum, ECM, erythematous change, esophagus free, stomach free, gastritis biopsy, CLO, antrum gc, IM Diffuse, lc,  bulb deformity, Impression, Rule out Achalasia, Mid body, Low body, 식도, 십이지장"
+  model_id: "openai/whisper-large-v3"
