@@ -1,0 +1,44 @@
+active_model: "exaone" # exaone, hyperclova, midm 중 선택
+
+# 모델별 세부 설정
+models:
+  exaone:
+    description: "LG AI Research EXAONE 3.5 7.8B Instruct (GGUF)"
+    repo_id: "LGAI-EXAONE/EXAONE-3.5-7.8B-Instruct-GGUF"
+    model_path: "LLM_models/EXAONE-3.5-7.8B-Instruct-Q4_K_M.gguf" # GGUF 파일 로컬 경로 (다운로드 필요)
+    engine: "llama.cpp" # llama-cpp-python 사용
+    parameters:
+      temperature: 0.0
+      top_p: 0.9
+      max_tokens: 2048
+      n_gpu_layers: 25 # 8GB VRAM에 맞게 적절히 조절 (모델 전체 로드가 안되면 낮춰야 함)
+
+  hyperclova:
+    description: "NAVER HyperCLOVA X SEED Omni 8B"
+    repo_id: "naver-hyperclovax/HyperCLOVAX-SEED-Omni-8B"
+    engine: "transformers" 
+    quantization: "4bit" # 8GB VRAM을 위해 4bit 양자화(bitsandbytes) 필수
+    parameters:
+      temperature: 0.1
+      top_p: 0.9
+      max_tokens: 2048
+
+  midm:
+    description: "KT Midm 2.0 Base Instruct"
+    repo_id: "K-intelligence/Midm-2.0-Base-Instruct"
+    engine: "transformers"
+    quantization: "4bit" # 8GB VRAM을 위해 4bit 양자화 필수
+    parameters:
+      temperature: 0.1
+      top_p: 0.9
+      max_tokens: 2048
+
+# 입출력 데이터 경로 설정
+paths:
+  input_csv: "/home/venotics/ahc/endoscopy_outputs/endoscopy_test_260521/tmp_fuzzy/pipeline_stats_openai_whisper-large-v3_20260521_115310_llm_checked.csv"
+  output_dir: "/home/venotics/ahc/endoscopy_outputs/llm_v4_results"
+  excel_gt_path: "/home/venotics/ahc/data/EGD_Voice_To_Text_260512/to.PV_EGD_Voice_260512.xlsx"
+
+# 프롬프트 설정
+prompt:
+  system_prompt_path: "prompts/few_shot_baseline_prompt.md"
