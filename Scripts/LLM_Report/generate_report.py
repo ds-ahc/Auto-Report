@@ -9,7 +9,6 @@ from datetime import datetime
 # ==========================================
 def load_config(config_path="../../config/llm_config.yaml"):
     script_dir = os.path.dirname(os.path.abspath(__file__))
-    # 상대 경로를 절대 경로로 변환 (스크립트 실행 위치 무관하게)
     abs_config_path = os.path.normpath(os.path.join(script_dir, config_path))
     
     if not os.path.exists(abs_config_path):
@@ -18,9 +17,7 @@ def load_config(config_path="../../config/llm_config.yaml"):
     with open(abs_config_path, 'r', encoding='utf-8') as f:
         return yaml.safe_load(f)
 
-# ==========================================
-# 모델 초기화 (llama.cpp 또는 transformers)
-# ==========================================
+
 def initialize_model(config):
     active_model_name = config['active_model']
     model_info = config['models'][active_model_name]
@@ -45,8 +42,8 @@ def initialize_model(config):
         print(f"모델 파일 경로: {model_path}")
         llm = Llama(
             model_path=model_path,
-            n_gpu_layers=model_info['parameters'].get('n_gpu_layers', -1), # -1이면 전부 GPU
-            n_ctx=8192, # 컨텍스트 길이 (필요시 조절)
+            n_gpu_layers=model_info['parameters'].get('n_gpu_layers', -1),
+            n_ctx=8192,
             verbose=False
         )
         return {"engine": engine, "model": llm, "info": model_info}
@@ -62,8 +59,7 @@ def initialize_model(config):
         quantization = model_info.get('quantization', None)
         
         tokenizer = AutoTokenizer.from_pretrained(repo_id, trust_remote_code=True)
-        
-        # 8GB VRAM 환경을 위한 4-bit 양자화 설정
+
         if quantization == "4bit":
             bnb_config = BitsAndBytesConfig(
                 load_in_4bit=True,
@@ -71,7 +67,7 @@ def initialize_model(config):
                 bnb_4bit_quant_type="nf4",
                 bnb_4bit_compute_dtype=torch.float16
             )
-            print("4-bit 양자화(BitsAndBytes)를 적용하여 모델을 로드합니다...")
+
             model = AutoModelForCausalLM.from_pretrained(
                 repo_id,
                 quantization_config=bnb_config,
@@ -90,9 +86,7 @@ def initialize_model(config):
     else:
         raise ValueError(f"지원하지 않는 엔진입니다: {engine}")
 
-# ==========================================
-# 추론 (텍스트 생성) 함수
-# ==========================================
+
 def generate_text(model_dict, system_prompt, user_text):
     engine = model_dict['engine']
     info = model_dict['info']
@@ -115,14 +109,13 @@ def generate_text(model_dict, system_prompt, user_text):
     elif engine == 'transformers':
         model = model_dict['model']
         tokenizer = model_dict['tokenizer']
-        
-        # HyperCLOVA, Midm 용 Chat template (모델별 템플릿 차이가 있을 수 있음, 기본 템플릿 사용)
+
         messages = [
             {"role": "system", "content": system_prompt},
             {"role": "user", "content": f"입력: {user_text}\n출력:"}
         ]
-        
-        # Tokenizer에 apply_chat_template이 있는 경우
+
+
         if hasattr(tokenizer, "apply_chat_template") and tokenizer.chat_template is not None:
             text_prompt = tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
         else:
@@ -146,13 +139,11 @@ def generate_text(model_dict, system_prompt, user_text):
         result_text = tokenizer.decode(generated_tokens, skip_special_tokens=True).strip()
         return result_text
 
-# ==========================================
-# 메인 실행부
-# ==========================================
+
 def main():
     config = load_config()
     
-    # 데이터 경로
+
     input_csv = config['paths']['input_csv']
     excel_gt_path = config['paths']['excel_gt_path']
     output_dir = config['paths']['output_dir']
